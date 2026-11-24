@@ -13,5 +13,7 @@ namespace Api.Data
 
         
 public DbSet<Car> Cars { get; set; }
+
+public DbSet<Games> Games { get; set; }
     }
 }
