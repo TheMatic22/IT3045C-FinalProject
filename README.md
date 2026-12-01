@@ -9,3 +9,6 @@ columns: Model Number, Color, Year, Mileage, Engine Size
 
 feature/games
 columns: gameId, title, developerName, releaseYear, genre
+
+feature/movies
+columns: Movie ID, Title, Genre, Year, Language, Runtime 
