@@ -7,11 +7,44 @@ namespace Api.Data
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
-            
+
 
         }
 
-        
-public DbSet<Car> Cars { get; set; }
+
+        public DbSet<Car> Cars { get; set; }
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<Car>().HasData(
+                new Car
+                {
+                    Id = 1,
+                    ModelNumber = "Toyota Camry",
+                    Color = "Red",
+                    Year = 2020,
+                    Mileage = 15000,
+                    EngineSize = 2.5
+                },
+                new Car
+                {
+                    Id = 2,
+                    ModelNumber = "Honda Accord",
+                    Color = "Blue",
+                    Year = 2019,
+                    Mileage = 20000,
+                    EngineSize = 2.0
+                },
+                new Car
+                {
+                    Id = 3,
+                    ModelNumber = "Ford Mustang",
+                    Color = "Black",
+                    Year = 2021,
+                    Mileage = 10000,
+                    EngineSize = 5.0
+                }
+                );
+        }
     }
 }
