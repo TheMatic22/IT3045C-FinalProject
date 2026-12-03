@@ -17,11 +17,19 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+<<<<<<< HEAD
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+=======
+
+app. MapOpenApi();
+
+app.UseSwagger();
+app.UseSwaggerUI();
+>>>>>>> feature/cars-controller
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
