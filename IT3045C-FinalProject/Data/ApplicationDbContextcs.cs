@@ -23,7 +23,7 @@ namespace Api.Data
                     ModelNumber = "Toyota Camry",
                     Color = "Red",
                     Year = 2020,
-                    Mileage = 15000,
+                    Mileage = 20000,
                     EngineSize = 2.5
                 },
                 new Car
