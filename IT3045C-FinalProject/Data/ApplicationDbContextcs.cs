@@ -11,7 +11,6 @@ namespace Api.Data
 
         }
 
-
         public DbSet<Car> Cars { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
