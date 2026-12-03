@@ -15,6 +15,9 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+
+app. MapOpenApi();
+
 app.UseSwagger();
 app.UseSwaggerUI();
 
