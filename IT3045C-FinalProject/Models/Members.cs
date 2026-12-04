@@ -8,10 +8,11 @@ namespace Api.Models
     {
         [Key]
         
-        [Column(TypeName = "datetime")]
 
         public int MembersId { get; set; }
         public required string FullName { get; set; }
+       
+        [Column(TypeName = "datetime")]
         public DateTime DateOfBirth { get; set; }
         public required string Program { get; set; }
         public required string Year { get; set; }

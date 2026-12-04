@@ -4,7 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using Api.Models;
 using Api.Data;
 
-public class GamesController : Controller
+namespace Api.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class GamesController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
 
@@ -14,141 +18,84 @@ public class GamesController : Controller
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Games>>> GetGames()
-        => await _context.Games.ToListAsync();
-
-    // GET: GAMESS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> GetGames([FromQuery] int? id)
     {
-        return View(await _context.Games.ToListAsync());
-    }
+        if (id is null or 0)
+        {
+            return Ok(await _context.Games
+                .OrderBy(g => g.GameId)
+                .Take(5)
+                .ToListAsync());
+        }
 
-    // GET: GAMESS/Details/5
-    public async Task<IActionResult> Details(int? gameid)
-    {
-        if (gameid == null)
+        var game = await _context.Games.FindAsync(id.Value);
+
+        if (game == null)
         {
             return NotFound();
         }
 
-        var games = await _context.Games
-            .FirstOrDefaultAsync(m => m.GameId == gameid);
-        if (games == null)
-        {
-            return NotFound();
-        }
-
-        return View(games);
+        return Ok(game);
     }
 
-    // GET: GAMESS/Create
-    public IActionResult Create()
-    {
-        return View();
-    }
-
-    // POST: GAMESS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("GameId,Title,DevName,ReleaseYear,Genre")] Games games)
+    public async Task<ActionResult<Games>> PostGames(Games game)
     {
-        if (ModelState.IsValid)
-        {
-            _context.Add(games);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
-        return View(games);
-    }
-
-    // GET: GAMESS/Edit/5
-    public async Task<IActionResult> Edit(int? gameid)
-    {
-        if (gameid == null)
-        {
-            return NotFound();
-        }
-
-        var games = await _context.Games.FindAsync(gameid);
-        if (games == null)
-        {
-            return NotFound();
-        }
-        return View(games);
-    }
-
-    // POST: GAMESS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? gameid, [Bind("GameId,Title,DevName,ReleaseYear,Genre")] Games games)
-    {
-        if (gameid != games.GameId)
-        {
-            return NotFound();
-        }
-
-        if (ModelState.IsValid)
-        {
-            try
-            {
-                _context.Update(games);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!GamesExists(games.GameId))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-            return RedirectToAction(nameof(Index));
-        }
-        return View(games);
-    }
-
-    // GET: GAMESS/Delete/5
-    public async Task<IActionResult> Delete(int? gameid)
-    {
-        if (gameid == null)
-        {
-            return NotFound();
-        }
-
-        var games = await _context.Games
-            .FirstOrDefaultAsync(m => m.GameId == gameid);
-        if (games == null)
-        {
-            return NotFound();
-        }
-
-        return View(games);
-    }
-
-    // POST: GAMESS/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? gameid)
-    {
-        var games = await _context.Games.FindAsync(gameid);
-        if (games != null)
-        {
-            _context.Games.Remove(games);
-        }
-
+        _context.Games.Add(game);
         await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+
+        return CreatedAtAction(
+            nameof(GetGames),
+            new { id = game.GameId },
+            game
+        );
     }
 
-    private bool GamesExists(int? gameid)
+    [HttpPut("{id}")]
+    public async Task<IActionResult> PutGames(int id, Games game)
     {
-        return _context.Games.Any(e => e.GameId == gameid);
+        if (id != game.GameId)
+        {
+            return BadRequest();
+        }
+
+        _context.Entry(game).State = EntityState.Modified;
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!GamesExists(id))
+            {
+                return NotFound();
+            }
+
+            throw;
+        }
+
+        return NoContent();
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteGames(int id)
+    {
+        var game = await _context.Games.FindAsync(id);
+
+        if (game == null)
+        {
+            return NotFound();
+        }
+
+        _context.Games.Remove(game);
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+    private bool GamesExists(int id)
+    {
+        return _context.Games.Any(g => g.GameId == id);
     }
 }
