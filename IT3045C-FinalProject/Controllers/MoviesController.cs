@@ -12,32 +12,30 @@ public class MoviesController : ControllerBase
     {
         _context = context;
     }
-
-    // GET: api/Movie
+    
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Movie>>> GetMovie()
+    public async Task<IActionResult> GetMovie([FromQuery] int? movieid)
     {
-        return await _context.Movie.ToListAsync();
-    }
+        if (movieid is null or 0)
+        {
+            return Ok(await _context.Movie
+                .OrderBy(m => m.MovieId)
+                .Take(5)
+                .ToListAsync());
+        }
 
-    // GET: api/Movie/5
-    [HttpGet("{movieid}")]
-    public async Task<ActionResult<Movie>> GetMovie(int movieid)
-    {
-        var movie = await _context.Movie.FindAsync(movieid);
+        var movie = await _context.Movie.FindAsync(movieid.Value);
 
         if (movie == null)
         {
             return NotFound();
         }
 
-        return movie;
+        return Ok(movie);
     }
-
     // PUT: api/Movie/5
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{movieid}")]
-    public async Task<IActionResult> PutMovie(int? movieid, Movie movie)
+    public async Task<IActionResult> PutMovie(int movieid, Movie movie)
     {
         if (movieid != movie.MovieId)
         {
@@ -66,7 +64,6 @@ public class MoviesController : ControllerBase
     }
 
     // POST: api/Movie
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
     public async Task<ActionResult<Movie>> PostMovie(Movie movie)
     {
@@ -78,7 +75,7 @@ public class MoviesController : ControllerBase
 
     // DELETE: api/Movie/5
     [HttpDelete("{movieid}")]
-    public async Task<IActionResult> DeleteMovie(int? movieid)
+    public async Task<IActionResult> DeleteMovie(int movieid)
     {
         var movie = await _context.Movie.FindAsync(movieid);
         if (movie == null)
@@ -92,7 +89,7 @@ public class MoviesController : ControllerBase
         return NoContent();
     }
 
-    private bool MovieExists(int? movieid)
+    private bool MovieExists(int movieid)
     {
         return _context.Movie.Any(e => e.MovieId == movieid);
     }
