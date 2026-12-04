@@ -13,26 +13,27 @@ public class CarsController : ControllerBase
         _context = context;
     }
 
-    // GET: api/Car
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Car>>> GetCar()
+    public async Task<IActionResult> GetCar([FromQuery] int? id)
     {
-        return await _context.Cars.ToListAsync();
-    }
+        if (id is null or 0)
+        {
+            return Ok(await _context.Cars
+                .OrderBy(c => c.Id)
+                .Take(5)
+                .ToListAsync());
+        }
 
-    // GET: api/Car/5
-    [HttpGet("{id}")]
-    public async Task<ActionResult<Car>> GetCar(int id)
-    {
-        var car = await _context.Cars.FindAsync(id);
+        var car = await _context.Cars.FindAsync(id.Value);
 
         if (car == null)
         {
             return NotFound();
         }
 
-        return car;
+        return Ok(car);
     }
+
 
     // PUT: api/Car/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754

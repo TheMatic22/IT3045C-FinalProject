@@ -1,10 +1,14 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
 
 namespace Api.Models
 {
     public class Members
     {
         [Key]
+        
+        [Column(TypeName = "datetime")]
 
         public int MembersId { get; set; }
         public required string FullName { get; set; }
@@ -23,7 +27,8 @@ namespace Api.Models
             DateOfBirth = dateOfBirth;
             Program = program;
             Year = year;
-        }
 
+        }
+        
     }
 }

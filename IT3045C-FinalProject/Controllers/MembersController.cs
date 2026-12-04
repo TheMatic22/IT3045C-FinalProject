@@ -17,12 +17,15 @@ public class MembersController : ControllerBase
     }
 
     // GET: api/Members
-    [HttpGet("{id?}")]
+    [HttpGet]
     public async Task<IActionResult> GetMembers(int? id)
     {
         if (id is null or 0)
         {
-            return Ok(await _context.Members.Take(5).ToListAsync());
+            return Ok(await _context.Members
+            .OrderBy(m => m.MembersId)
+            .Take(5)
+            .ToListAsync());
         }
 
         var members = await _context.Members.FindAsync(id.Value);
