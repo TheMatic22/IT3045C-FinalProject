@@ -103,6 +103,42 @@ namespace Api.Data
                     RunTime = 106
                 }
             );
+
+            modelBuilder.Entity<Members>().HasData(
+                new Members
+                {
+                    MembersId = 1,
+                    FullName = "Trey Sims",
+                    DateOfBirth = new DateTime(2007, 5, 31),
+                    Program = "Information Technology",
+                    Year = "Sophomore"
+                },
+                new Members
+                {
+                    MembersId = 2,
+                    FullName = "Lekish Podili",
+                    DateOfBirth = new DateTime(2008, 2, 13),
+                    Program = "Cybersecurity",
+                    Year = "Sophomore"
+                },
+                new Members
+                {
+                    MembersId = 3,
+                    FullName = "Wes Johson",
+                    DateOfBirth = new DateTime(2005, 11, 20),           
+                    Program = "Information Technology",
+                    Year = "Junior"
+                },
+                new Members
+                {
+                    MembersId = 4,
+                    FullName = "Estevao Carvalho Previatti",
+                    DateOfBirth = new DateTime(2006, 3, 22),
+                    Program = "Cybersecurity",
+                    Year = "Junior"
+                }
+            );
+
         }
     }
 }
