@@ -1,46 +1,45 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Api.Models;
 using Api.Data;
-
-namespace Api.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
 public class MoviesController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
-
     public MoviesController(ApplicationDbContext context)
     {
         _context = context;
     }
 
+    // GET: api/Movie
     [HttpGet]
-    public async Task<IActionResult> GetMovie([FromQuery] int? id)
+    public async Task<ActionResult<IEnumerable<Movie>>> GetMovie()
     {
-        if (id is null or 0)
-        {
-            return Ok(await _context.Movie
-                .OrderBy(m => m.MovieId)
-                .Take(5)
-                .ToListAsync());
-        }
+        return await _context.Movie.ToListAsync();
+    }
 
-        var movie = await _context.Movie.FindAsync(id.Value);
+    // GET: api/Movie/5
+    [HttpGet("{movieid}")]
+    public async Task<ActionResult<Movie>> GetMovie(int movieid)
+    {
+        var movie = await _context.Movie.FindAsync(movieid);
 
         if (movie == null)
         {
             return NotFound();
         }
 
-        return Ok(movie);
+        return movie;
     }
 
-    [HttpPut("{id}")]
-    public async Task<IActionResult> PutMovie(int id, Movie movie){
-        if (id != movie.MovieId)
+    // PUT: api/Movie/5
+    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+    [HttpPut("{movieid}")]
+    public async Task<IActionResult> PutMovie(int? movieid, Movie movie)
+    {
+        if (movieid != movie.MovieId)
         {
             return BadRequest();
         }
@@ -53,7 +52,7 @@ public class MoviesController : ControllerBase
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!MovieExists(id))
+            if (!MovieExists(movieid))
             {
                 return NotFound();
             }
@@ -66,22 +65,22 @@ public class MoviesController : ControllerBase
         return NoContent();
     }
 
+    // POST: api/Movie
+    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Movie>> PostMovie(Movie movie){
+    public async Task<ActionResult<Movie>> PostMovie(Movie movie)
+    {
         _context.Movie.Add(movie);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(
-            nameof(GetMovie),
-            new { id = movie.MovieId },
-            movie
-        );
+        return CreatedAtAction("GetMovie", new { movieid = movie.MovieId }, movie);
     }
 
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteMovie(int id){
-        var movie = await _context.Movie.FindAsync(id);
-
+    // DELETE: api/Movie/5
+    [HttpDelete("{movieid}")]
+    public async Task<IActionResult> DeleteMovie(int? movieid)
+    {
+        var movie = await _context.Movie.FindAsync(movieid);
         if (movie == null)
         {
             return NotFound();
@@ -93,7 +92,8 @@ public class MoviesController : ControllerBase
         return NoContent();
     }
 
-    private bool MovieExists(int id){
-        return _context.Movie.Any(m => m.MovieId == id);
+    private bool MovieExists(int? movieid)
+    {
+        return _context.Movie.Any(e => e.MovieId == movieid);
     }
 }
